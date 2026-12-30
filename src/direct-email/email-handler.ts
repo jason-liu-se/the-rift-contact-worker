@@ -16,6 +16,9 @@ import { postToDiscord } from '../notifications/discord.ts';
 import { getErrorCode, logFailure } from '../shared/logging.ts';
 import { withTimeout } from '../shared/timeout.ts';
 
+/** Blue, to tell these from the form's violet. */
+const DIRECT_EMAIL_COLOR = 0x2f80ed;
+
 /** Any secret can be missing at runtime, whatever the generated types say. */
 export type EmailEnv = Pick<Env, 'EMAIL'> &
 	Partial<
@@ -72,11 +75,14 @@ async function forwardToInbox(
 }
 
 async function announceOnDiscord(webhookUrl?: string): Promise<void> {
-	const sentAt = Math.floor(Date.now() / 1000);
 	try {
 		await postToDiscord(
 			webhookUrl,
-			`New email to ${SUPPORT_ADDRESS}\nSent: <t:${sentAt}:f>`,
+			{
+				title: `New email to ${SUPPORT_ADDRESS}`,
+				color: DIRECT_EMAIL_COLOR,
+				sentAt: new Date()
+			},
 			DIRECT_EMAIL_DISCORD_BUDGET_MS
 		);
 	} catch (error) {

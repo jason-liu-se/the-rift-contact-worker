@@ -127,22 +127,36 @@ describe('accepted questions', () => {
 Topic: Joining
 Sent: Dec 29, 2026, 8:02 PM EST
 Reference: ${ref}
-Sent with the contact form on riftsmp.ca
+Source: Contact form on riftsmp.ca
 
-Hi, how do I join?`
+Hi, how do I join?`,
+				html: expect.stringContaining('Hi, how do I join?')
 			},
 			{
 				to: ADMIN_EMAIL,
 				from,
 				replyTo: 'support@riftsmp.ca',
 				subject: `[Copy] Joining (${ref})`,
-				text: 'Answer this from the support inbox, not here.\n\nHi, how do I join?'
+				text: 'Answer this from the support inbox, not here.\n\nHi, how do I join?',
+				html: expect.stringContaining('Hi, how do I join?')
 			}
 		]);
 		expect(getDiscordPosts()).toEqual([
 			{
 				username: 'Rift Contact',
-				content: `Ref: ${ref}\nTopic: Joining\nReply by: Email\nSent: <t:1798592523:f>`,
+				embeds: [
+					{
+						title: 'New question',
+						color: 0x7f00ff,
+						fields: [
+							{ name: 'Ref', value: ref, inline: true },
+							{ name: 'Topic', value: 'Joining', inline: true },
+							{ name: 'Reply by', value: 'Email', inline: true }
+						],
+						footer: { text: 'Sent' },
+						timestamp: '2026-12-30T01:02:03.000Z'
+					}
+				],
 				allowed_mentions: { parse: [] }
 			}
 		]);
@@ -161,13 +175,11 @@ Reply to: sam.visitor (Discord)
 Topic: Joining
 Sent: Dec 29, 2026, 8:02 PM EST
 Reference: ${ref}
-Sent with the contact form on riftsmp.ca
+Source: Contact form on riftsmp.ca
 
 Hi, how do I join?`
 		});
-		expect(getDiscordPosts()).toMatchObject([
-			{ content: expect.stringContaining('Reply by: Discord') }
-		]);
+		expect(JSON.stringify(getDiscordPosts())).toContain('"Discord"');
 	});
 
 	it('ignores fields the form does not have', async () => {
@@ -195,6 +207,23 @@ Hi, how do I join?`
 		);
 
 		expect(send.mock.calls[0]![0].text).toMatch(/\n\nOne\nTwo$/);
+	});
+
+	it("shows the visitor's HTML as text in both emails", async () => {
+		const { send } = await submit(
+			createRequest({
+				...EMAIL_QUESTION,
+				message: '<img src=x onerror="alert(1)">\n& more'
+			})
+		);
+
+		for (const [email] of send.mock.calls) {
+			expect(email.html).toContain(
+				'&lt;img src=x onerror=&quot;alert(1)&quot;&gt;<br>&amp; more'
+			);
+			expect(email.html).not.toContain('<img');
+		}
+		expect(send).toHaveBeenCalledTimes(2);
 	});
 
 	it('succeeds when Discord and the copy fail', async () => {

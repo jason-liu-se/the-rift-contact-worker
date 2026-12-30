@@ -21,7 +21,7 @@ from there or on Discord:
    sender's server retries and the steps below don't run.
 3. It posts a notice, without any personal information, to a private Discord
    channel.
-4. It sends one admin a read-only, plain text copy. Emails that are HTML-only or
+4. It sends one admin a read-only copy of the text. Emails that are HTML-only or
    over the size limit (`src/config.ts`) aren't copied; the admin gets a note to
    open them in the support inbox instead. Automatic replies and emails from our
    own addresses get no copy or note, to avoid loops.

@@ -1,5 +1,10 @@
 import type { ContactQuestion } from './contact-form.ts';
 import { FORM_ADDRESS, FORM_SENDER_NAME, SUPPORT_ADDRESS } from '../config.ts';
+import type { DiscordNotice } from '../notifications/discord.ts';
+import { buildEmailBody } from '../shared/email-body.ts';
+
+/** The website's violet. */
+const QUESTION_COLOR = 0x7f00ff;
 
 export interface Submission {
 	question: ContactQuestion;
@@ -18,23 +23,26 @@ export function buildQuestionEmail(
 ): EmailMessageBuilder {
 	const { replyBy, contact, topic, message } = question;
 	const isEmailReply = replyBy === 'email';
-	const intro = isEmailReply
-		? ''
-		: `Friend ${contact} on Discord, then message them there.\n\n`;
-	const header = [
-		`Reply to: ${contact} (${isEmailReply ? 'email' : 'Discord'})`,
-		`Topic: ${topic}`,
-		`Sent: ${formatEasternDate(sentAt)}`,
-		`Reference: ${ref}`,
-		'Sent with the contact form on riftsmp.ca'
-	].join('\n');
+	const body = buildEmailBody({
+		callout: isEmailReply
+			? undefined
+			: `Friend ${contact} on Discord, then message them there.`,
+		details: [
+			['Reply to', `${contact} (${isEmailReply ? 'email' : 'Discord'})`],
+			['Topic', topic],
+			['Sent', formatEasternDate(sentAt)],
+			['Reference', ref],
+			['Source', 'Contact form on riftsmp.ca']
+		],
+		message
+	});
 
 	return {
 		to: supportInbox,
 		from: { name: FORM_SENDER_NAME, email: FORM_ADDRESS },
 		replyTo: isEmailReply ? contact : SUPPORT_ADDRESS,
 		subject: `The Rift: ${topic} (${ref})${isEmailReply ? '' : ', reply on Discord'}`,
-		text: `${intro}${header}\n\n${message}`
+		...body
 	};
 }
 
@@ -42,13 +50,17 @@ export function buildQuestionNotice({
 	question,
 	ref,
 	sentAt
-}: Submission): string {
-	return [
-		`Ref: ${ref}`,
-		`Topic: ${question.topic}`,
-		`Reply by: ${question.replyBy === 'email' ? 'Email' : 'Discord'}`,
-		`Sent: <t:${Math.floor(sentAt.getTime() / 1000)}:f>`
-	].join('\n');
+}: Submission): DiscordNotice {
+	return {
+		title: 'New question',
+		color: QUESTION_COLOR,
+		fields: [
+			['Ref', ref],
+			['Topic', question.topic],
+			['Reply by', question.replyBy === 'email' ? 'Email' : 'Discord']
+		],
+		sentAt
+	};
 }
 
 /** For example `Dec 29, 2026, 8:02 PM EST`. */
