@@ -1,7 +1,7 @@
 # The Rift Contact Worker
 
-A Cloudflare Worker, `rift-contact`, that handles messages to The Rift
-(riftsmp.ca). For each email sent to support@riftsmp.ca it:
+A Cloudflare Worker, `the-rift-contact-worker`, that handles messages to The
+Rift (riftsmp.ca). For each email sent to support@riftsmp.ca it:
 
 1. Forwards the original to the shared support inbox.
 2. Posts a notice, without any personal information, to a private Discord
@@ -50,7 +50,7 @@ curl 'http://localhost:8787/cdn-cgi/local/email?from=sam@example.com&to=support@
 3. Create the private Discord channel and its webhook.
 4. Run `npm run deploy`, then set the secrets.
 5. Change the support@riftsmp.ca routing rule from "Send to an email" to "Send
-   to a Worker", and pick `rift-contact`.
+   to a Worker", and pick `the-rift-contact-worker`.
 6. Send an email from an outside address. It should arrive once, with one
    Discord post and one copy, and replying to the copy should reach only the
    support inbox.

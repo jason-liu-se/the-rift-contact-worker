@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "rift-contact",
+	"name": "the-rift-contact-worker",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-17",
 	"workers_dev": false,
