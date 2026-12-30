@@ -8,6 +8,25 @@
 	// Settings for pull request previews (`wrangler preview`), which fail if this
 	// block is missing. It's empty so that previews can't send real email.
 	"previews": {},
+	// Takes priority over the website's Worker for these paths. Also matches
+	// longer paths, so the code checks for the exact one.
+	"routes": [
+		{ "pattern": "riftsmp.ca/api/contact*", "zone_name": "riftsmp.ca" }
+	],
+	"vars": {
+		// Comma-separated lists.
+		"ALLOWED_ORIGINS": "https://riftsmp.ca",
+		"TURNSTILE_HOSTNAMES": "riftsmp.ca",
+		"TURNSTILE_ACTION": "contact"
+	},
+	"ratelimits": [
+		{
+			"name": "CONTACT_LIMITER",
+			// Must be unique in the Cloudflare account.
+			"namespace_id": "1001",
+			"simple": { "limit": 5, "period": 60 }
+		}
+	],
 	"send_email": [
 		{
 			"name": "EMAIL",
@@ -16,7 +35,8 @@
 	],
 	"observability": {
 		"enabled": true,
-		// Invocation logs record sender addresses, which we promise not to keep.
+		// Invocation logs record sender and IP addresses, which we promise not to
+		// keep.
 		"logs": { "invocation_logs": false }
 	}
 }

@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import type { EmailEnv } from '../src/email-handler.ts';
+import type { ContactEnv } from '../src/contact-handler.ts';
 
 export const VISITOR = 'sam.visitor@example.com';
 export const SUPPORT_INBOX = 'shared-inbox@example.com';
@@ -50,15 +50,20 @@ export function createFakeEmail(options: FakeEmailOptions = {}) {
 	} satisfies ForwardableEmailMessage;
 }
 
-export function createFakeEnv(overrides: Partial<EmailEnv> = {}) {
+export function createFakeEnv(overrides: Partial<ContactEnv> = {}) {
 	const send = vi
 		.fn<(email: EmailMessageBuilder) => Promise<EmailSendResult>>()
 		.mockResolvedValue({ messageId: 'sent' });
-	const env: EmailEnv = {
+	const env: ContactEnv = {
 		EMAIL: { send } as unknown as SendEmail,
 		SUPPORT_INBOX,
 		ADMIN_COPY_EMAIL: ADMIN_EMAIL,
 		DISCORD_WEBHOOK_URL: WEBHOOK_URL,
+		TURNSTILE_SECRET_KEY: 'turnstile-secret',
+		ALLOWED_ORIGINS: 'https://riftsmp.ca',
+		TURNSTILE_HOSTNAMES: 'riftsmp.ca',
+		TURNSTILE_ACTION: 'contact',
+		CONTACT_LIMITER: { limit: async () => ({ success: true }) },
 		...overrides
 	};
 	return { env, send };

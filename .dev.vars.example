@@ -1,3 +1,10 @@
 SUPPORT_INBOX="inbox@example.com"
 ADMIN_COPY_EMAIL="admin@example.com"
 DISCORD_WEBHOOK_URL="https://discord.example.com/api/webhooks/1/fake"
+
+# Cloudflare's public test key, which passes every check. It reports the
+# hostname example.com and no action, so local development expects those.
+TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
+TURNSTILE_HOSTNAMES="example.com"
+TURNSTILE_ACTION=""
+ALLOWED_ORIGINS="http://localhost:4200"
