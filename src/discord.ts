@@ -1,0 +1,96 @@
+import {
+	DISCORD_ATTEMPT_TIMEOUT_MS,
+	DISCORD_MAX_ATTEMPTS,
+	DISCORD_RETRY_DELAY_MS
+} from './config.ts';
+import { getErrorCode, logFailure } from './logging.ts';
+import { sleep } from './timeout.ts';
+
+type AttemptResult =
+	| { status: 'posted' }
+	| { status: 'rejected'; code: number }
+	| { status: 'retryable'; code: string | number; retryDelayMs: number };
+
+/**
+ * Posts to the private channel, retrying temporary failures until `budgetMs`
+ * runs out. Never throws: a failure is logged and the message is dropped.
+ */
+export async function postToDiscord(
+	webhookUrl: string | undefined,
+	content: string,
+	budgetMs: number
+): Promise<void> {
+	if (!webhookUrl) {
+		logFailure('config', 'DISCORD_WEBHOOK_URL');
+		return;
+	}
+
+	const deadline = Date.now() + budgetMs;
+	for (let attempt = 1; attempt <= DISCORD_MAX_ATTEMPTS; attempt++) {
+		const timeoutMs = Math.min(
+			DISCORD_ATTEMPT_TIMEOUT_MS,
+			deadline - Date.now()
+		);
+		const result = await attemptPost(webhookUrl, content, timeoutMs);
+		if (result.status === 'posted') {
+			return;
+		}
+		logFailure('discord', result.code);
+
+		const canRetry =
+			result.status === 'retryable' &&
+			attempt < DISCORD_MAX_ATTEMPTS &&
+			Date.now() + result.retryDelayMs < deadline;
+		if (!canRetry) {
+			return;
+		}
+		await sleep(result.retryDelayMs);
+	}
+}
+
+async function attemptPost(
+	webhookUrl: string,
+	content: string,
+	timeoutMs: number
+): Promise<AttemptResult> {
+	const abortController = new AbortController();
+	const timer = setTimeout(() => abortController.abort(), timeoutMs);
+	try {
+		const response = await fetch(webhookUrl, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				username: 'Rift Contact',
+				content,
+				allowed_mentions: { parse: [] }
+			}),
+			signal: abortController.signal
+		});
+		if (response.ok) {
+			return { status: 'posted' };
+		}
+		if (response.status === 429 || response.status >= 500) {
+			return {
+				status: 'retryable',
+				code: response.status,
+				retryDelayMs: getRetryDelayMs(response)
+			};
+		}
+		return { status: 'rejected', code: response.status };
+	} catch (error) {
+		return {
+			status: 'retryable',
+			code: getErrorCode(error),
+			retryDelayMs: DISCORD_RETRY_DELAY_MS
+		};
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+function getRetryDelayMs(response: Response): number {
+	const retryAfterSeconds = Number(response.headers.get('Retry-After'));
+	return retryAfterSeconds > 0
+		? retryAfterSeconds * 1000
+		: DISCORD_RETRY_DELAY_MS;
+}
