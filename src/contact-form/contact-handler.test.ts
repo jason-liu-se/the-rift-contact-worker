@@ -143,7 +143,7 @@ Hi, how do I join?`,
 		]);
 		expect(getDiscordPosts()).toEqual([
 			{
-				username: 'Rift Contact',
+				username: 'Question Bot',
 				embeds: [
 					{
 						title: 'New question',

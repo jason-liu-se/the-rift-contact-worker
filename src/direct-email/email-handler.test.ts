@@ -61,7 +61,7 @@ describe('delivery', () => {
 		const [url, request] = discordFetch.mock.calls[0]!;
 		expect(url).toBe(WEBHOOK_URL);
 		expect(JSON.parse(request?.body as string)).toEqual({
-			username: 'Rift Contact',
+			username: 'Question Bot',
 			embeds: [
 				{
 					title: 'New email to support@riftsmp.ca',

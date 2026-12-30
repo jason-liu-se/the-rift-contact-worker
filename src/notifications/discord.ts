@@ -69,7 +69,7 @@ async function attemptPost(
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					username: 'Rift Contact',
+					username: 'Question Bot',
 					embeds: [toEmbed(notice)],
 					allowed_mentions: { parse: [] }
 				}),
