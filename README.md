@@ -29,10 +29,10 @@ from there or on Discord:
 ### Contact form
 
 1. The website sends the form to `POST /api/contact`. The fields are in
-   `src/contact-form.ts`.
+   `src/contact-form/contact-form.ts`.
 2. The Worker checks the origin, rate limit, fields, and Turnstile token. If a
    check fails, nothing is sent and the visitor gets an error
-   (`src/contact-responses.ts`).
+   (`src/contact-form/contact-responses.ts`).
 3. It emails the question to the support inbox. If that fails, the visitor gets
    an error and the step below doesn't run.
 4. It tells the visitor the question was sent. In the background, it posts a

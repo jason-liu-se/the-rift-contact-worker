@@ -1,6 +1,6 @@
-import { TURNSTILE_TIMEOUT_MS } from './config.ts';
-import { getErrorCode, logFailure } from './logging.ts';
-import { runWithAbortTimeout } from './timeout.ts';
+import { TURNSTILE_TIMEOUT_MS } from '../config.ts';
+import { getErrorCode, logFailure } from '../shared/logging.ts';
+import { runWithAbortTimeout } from '../shared/timeout.ts';
 
 const SITEVERIFY_URL =
 	'https://challenges.cloudflare.com/turnstile/v0/siteverify';

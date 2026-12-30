@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import type { ContactEnv } from '../src/contact-handler.ts';
+import type { ContactEnv } from '../src/contact-form/contact-handler.ts';
 
 export const VISITOR = 'sam.visitor@example.com';
 export const SUPPORT_INBOX = 'shared-inbox@example.com';

@@ -1,5 +1,5 @@
 import type { ContactQuestion } from './contact-form.ts';
-import { FORM_ADDRESS, FORM_SENDER_NAME, SUPPORT_ADDRESS } from './config.ts';
+import { FORM_ADDRESS, FORM_SENDER_NAME, SUPPORT_ADDRESS } from '../config.ts';
 
 export interface Submission {
 	question: ContactQuestion;

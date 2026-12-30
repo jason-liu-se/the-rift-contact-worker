@@ -19,14 +19,23 @@ does those.
 
 ## Purpose
 
-1. **Direct emails** (`email()`, `src/email-handler.ts`): forwards mail sent to
-   support@riftsmp.ca to the shared inbox, then posts to Discord and sends the
-   admin a read-only copy. The original always gets through, once: only a failed
-   forward may throw, and nothing after it may.
-2. **Contact form** (`fetch()`, `src/contact-handler.ts`): `POST /api/contact`
-   checks the origin, rate limit, fields, and Turnstile token, then emails the
-   question to the shared inbox. Discord and the admin copy follow after the
-   response, and neither can fail the request.
+1. **Direct emails** (`email()`, `src/direct-email/email-handler.ts`): forwards
+   mail sent to support@riftsmp.ca to the shared inbox, then posts to Discord
+   and sends the admin a read-only copy. The original always gets through, once:
+   only a failed forward may throw, and nothing after it may.
+2. **Contact form** (`fetch()`, `src/contact-form/contact-handler.ts`):
+   `POST /api/contact` checks the origin, rate limit, fields, and Turnstile
+   token, then emails the question to the shared inbox. Discord and the admin
+   copy follow after the response, and neither can fail the request.
+
+## Where code goes
+
+| In `src/`        | What belongs there                                      |
+| ---------------- | ------------------------------------------------------- |
+| `direct-email/`  | Only the direct email flow                              |
+| `contact-form/`  | Only the contact form flow                              |
+| `notifications/` | What both flows send afterwards: Discord and admin copy |
+| `shared/`        | Small helpers with no knowledge of either flow          |
 
 ## Rules
 
@@ -53,8 +62,8 @@ everything it receives as hostile.
   headers, since the website is on the same origin. It isn't spam protection:
   scripts can fake it.
 - **Secrets and personal data.** Webhook URLs are credentials. Never commit,
-  log, or return them, and log only steps and codes (`src/logging.ts`): library
-  error messages can contain addresses.
+  log, or return them, and log only steps and codes (`src/shared/logging.ts`):
+  library error messages can contain addresses.
 
 ## Git workflow
 

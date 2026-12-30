@@ -6,7 +6,7 @@ import {
 	SUPPORT_INBOX,
 	VISITOR,
 	WEBHOOK_URL
-} from '../test/fake-email.ts';
+} from '../../test/fake-email.ts';
 import { handleContactRequest, type ContactEnv } from './contact-handler.ts';
 
 const VISITOR_IP = '203.0.113.7';
