@@ -1,20 +1,45 @@
 # The Rift Contact Worker
 
 A Cloudflare Worker, `the-rift-contact-worker`, that handles messages to The
-Rift (riftsmp.ca). For each email sent to support@riftsmp.ca it:
+Rift (riftsmp.ca): emails to support@riftsmp.ca and the website's contact form.
 
-1. Forwards the original to the shared support inbox.
-2. Posts a notice, without any personal information, to a private Discord
+## Message flows
+
+Every accepted message reaches the shared support inbox, and staff answer it
+from there or on Discord:
+
+| Flow                       | In the support inbox                        | How staff answer                                       |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------ |
+| Direct email               | The original, forwarded                     | Reply to the email                                     |
+| Form, reply by **email**   | A new email, with the visitor as `Reply-To` | Reply to the email                                     |
+| Form, reply by **Discord** | A new email, with the visitor's username    | Friend the visitor on Discord, then message them there |
+
+### Direct email
+
+1. Someone emails support@riftsmp.ca.
+2. The Worker forwards the original to the support inbox. If that fails, the
+   sender's server retries and the steps below don't run.
+3. It posts a notice, without any personal information, to a private Discord
    channel.
-3. Sends one admin a read-only, plain text copy. Emails that are HTML-only or
+4. It sends one admin a read-only, plain text copy. Emails that are HTML-only or
    over the size limit (`src/config.ts`) aren't copied; the admin gets a note to
-   open them in the support inbox instead.
+   open them in the support inbox instead. Automatic replies and emails from our
+   own addresses get no copy or note, to avoid loops.
 
-It also answers the website's contact form at `POST /api/contact`. After
-checking the origin, rate limit, fields, and Turnstile token, it emails the
-question to the support inbox, then posts to Discord and sends the admin copy.
-The fields are in `src/contact-form.ts` and the errors in
-`src/contact-responses.ts`.
+### Contact form
+
+1. The website sends the form to `POST /api/contact`. The fields are in
+   `src/contact-form.ts`.
+2. The Worker checks the origin, rate limit, fields, and Turnstile token. If a
+   check fails, nothing is sent and the visitor gets an error
+   (`src/contact-responses.ts`).
+3. It emails the question to the support inbox. If that fails, the visitor gets
+   an error and the step below doesn't run.
+4. It tells the visitor the question was sent. In the background, it posts a
+   notice to Discord (reference, topic, reply method, and time) and sends the
+   admin a copy without the visitor's contact details.
+
+In both flows, a failed Discord post or admin copy is only logged.
 
 ## Setup
 
