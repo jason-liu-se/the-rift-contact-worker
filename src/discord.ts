@@ -4,7 +4,7 @@ import {
 	DISCORD_RETRY_DELAY_MS
 } from './config.ts';
 import { getErrorCode, logFailure } from './logging.ts';
-import { sleep } from './timeout.ts';
+import { runWithAbortTimeout, sleep } from './timeout.ts';
 
 type AttemptResult =
 	| { status: 'posted' }
@@ -18,10 +18,11 @@ type AttemptResult =
 export async function postToDiscord(
 	webhookUrl: string | undefined,
 	content: string,
-	budgetMs: number
+	budgetMs: number,
+	ref?: string
 ): Promise<void> {
 	if (!webhookUrl) {
-		logFailure('config', 'DISCORD_WEBHOOK_URL');
+		logFailure('config', 'DISCORD_WEBHOOK_URL', ref);
 		return;
 	}
 
@@ -35,7 +36,7 @@ export async function postToDiscord(
 		if (result.status === 'posted') {
 			return;
 		}
-		logFailure('discord', result.code);
+		logFailure('discord', result.code, ref);
 
 		const canRetry =
 			result.status === 'retryable' &&
@@ -53,19 +54,19 @@ async function attemptPost(
 	content: string,
 	timeoutMs: number
 ): Promise<AttemptResult> {
-	const abortController = new AbortController();
-	const timer = setTimeout(() => abortController.abort(), timeoutMs);
 	try {
-		const response = await fetch(webhookUrl, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				username: 'Rift Contact',
-				content,
-				allowed_mentions: { parse: [] }
-			}),
-			signal: abortController.signal
-		});
+		const response = await runWithAbortTimeout(timeoutMs, (signal) =>
+			fetch(webhookUrl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					username: 'Rift Contact',
+					content,
+					allowed_mentions: { parse: [] }
+				}),
+				signal
+			})
+		);
 		if (response.ok) {
 			return { status: 'posted' };
 		}
@@ -83,8 +84,6 @@ async function attemptPost(
 			code: getErrorCode(error),
 			retryDelayMs: DISCORD_RETRY_DELAY_MS
 		};
-	} finally {
-		clearTimeout(timer);
 	}
 }
 

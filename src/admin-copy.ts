@@ -35,6 +35,16 @@ export async function buildDirectEmailCopy(
 	);
 }
 
+/** Builds the admin's copy of a form question, without the visitor's contact. */
+export function buildFormCopy(
+	adminEmail: string,
+	topic: string,
+	ref: string,
+	message: string
+): EmailMessageBuilder {
+	return buildAdminCopy(adminEmail, `${topic} (${ref})`, message);
+}
+
 function buildAdminCopy(
 	adminEmail: string,
 	subject: string,

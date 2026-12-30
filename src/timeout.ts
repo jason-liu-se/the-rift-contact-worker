@@ -19,3 +19,17 @@ export async function withTimeout<T>(
 		clearTimeout(timer);
 	}
 }
+
+/** Aborts the signal passed to `run` after `timeoutMs`. */
+export async function runWithAbortTimeout<T>(
+	timeoutMs: number,
+	run: (signal: AbortSignal) => Promise<T>
+): Promise<T> {
+	const abortController = new AbortController();
+	const timer = setTimeout(() => abortController.abort(), timeoutMs);
+	try {
+		return await run(abortController.signal);
+	} finally {
+		clearTimeout(timer);
+	}
+}

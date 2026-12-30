@@ -23,8 +23,10 @@ does those.
    support@riftsmp.ca to the shared inbox, then posts to Discord and sends the
    admin a read-only copy. The original always gets through, once: only a failed
    forward may throw, and nothing after it may.
-2. **Contact form** (`POST /api/contact`, not built yet): checks Turnstile, then
-   sends the question to the same places.
+2. **Contact form** (`fetch()`, `src/contact-handler.ts`): `POST /api/contact`
+   checks the origin, rate limit, fields, and Turnstile token, then emails the
+   question to the shared inbox. Discord and the admin copy follow after the
+   response, and neither can fail the request.
 
 ## Rules
 
@@ -47,8 +49,9 @@ everything it receives as hostile.
   recipient comes from configuration, never from the request.
 - **Discord.** Always send `allowed_mentions: { parse: [] }`, and never the
   message, its subject, or who sent it.
-- **CORS** allows only the website's origins. It isn't spam protection: scripts
-  ignore it.
+- **Origins.** The form accepts only the website's origins and sends no CORS
+  headers, since the website is on the same origin. It isn't spam protection:
+  scripts can fake it.
 - **Secrets and personal data.** Webhook URLs are credentials. Never commit,
   log, or return them, and log only steps and codes (`src/logging.ts`): library
   error messages can contain addresses.
