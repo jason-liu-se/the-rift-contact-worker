@@ -21,8 +21,7 @@ export function buildQuestionEmail(
 	const intro = isEmailReply
 		? ''
 		: `Friend ${contact} on Discord, then message them there.\n\n`;
-	const footer = [
-		'--',
+	const header = [
 		`Reply to: ${contact} (${isEmailReply ? 'email' : 'Discord'})`,
 		`Topic: ${topic}`,
 		`Sent: ${formatEasternDate(sentAt)}`,
@@ -35,7 +34,7 @@ export function buildQuestionEmail(
 		from: { name: FORM_SENDER_NAME, email: FORM_ADDRESS },
 		replyTo: isEmailReply ? contact : SUPPORT_ADDRESS,
 		subject: `The Rift: ${topic} (${ref})${isEmailReply ? '' : ', reply on Discord'}`,
-		text: `${intro}${message}\n\n${footer}`
+		text: `${intro}${header}\n\n${message}`
 	};
 }
 

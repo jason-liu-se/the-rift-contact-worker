@@ -123,14 +123,13 @@ describe('accepted questions', () => {
 				from,
 				replyTo: VISITOR,
 				subject: `The Rift: Joining (${ref})`,
-				text: `Hi, how do I join?
-
---
-Reply to: ${VISITOR} (email)
+				text: `Reply to: ${VISITOR} (email)
 Topic: Joining
 Sent: Dec 29, 2026, 8:02 PM EST
 Reference: ${ref}
-Sent with the contact form on riftsmp.ca`
+Sent with the contact form on riftsmp.ca
+
+Hi, how do I join?`
 			},
 			{
 				to: ADMIN_EMAIL,
@@ -158,14 +157,13 @@ Sent with the contact form on riftsmp.ca`
 			subject: `The Rift: Joining (${ref}), reply on Discord`,
 			text: `Friend sam.visitor on Discord, then message them there.
 
-Hi, how do I join?
-
---
 Reply to: sam.visitor (Discord)
 Topic: Joining
 Sent: Dec 29, 2026, 8:02 PM EST
 Reference: ${ref}
-Sent with the contact form on riftsmp.ca`
+Sent with the contact form on riftsmp.ca
+
+Hi, how do I join?`
 		});
 		expect(getDiscordPosts()).toMatchObject([
 			{ content: expect.stringContaining('Reply by: Discord') }
@@ -196,7 +194,7 @@ Sent with the contact form on riftsmp.ca`
 			})
 		);
 
-		expect(send.mock.calls[0]![0].text).toMatch(/^One\nTwo\n\n--/);
+		expect(send.mock.calls[0]![0].text).toMatch(/\n\nOne\nTwo$/);
 	});
 
 	it('succeeds when Discord and the copy fail', async () => {
