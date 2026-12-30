@@ -134,7 +134,7 @@ Hi, how do I join?`,
 			},
 			{
 				to: ADMIN_EMAIL,
-				from,
+				from: { ...from, name: 'The Rift support copy' },
 				replyTo: 'support@riftsmp.ca',
 				subject: `[Copy] Joining (${ref})`,
 				text: 'Answer this from the support inbox, not here.\n\nHi, how do I join?',

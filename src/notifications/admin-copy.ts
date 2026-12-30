@@ -1,8 +1,8 @@
 import PostalMime from 'postal-mime';
 
 import {
+	COPY_SENDER_NAME,
 	FORM_ADDRESS,
-	FORM_SENDER_NAME,
 	MAX_COPY_CHARACTERS,
 	MAX_PARSED_EMAIL_BYTES,
 	SUPPORT_ADDRESS
@@ -53,7 +53,7 @@ function buildAdminCopy(
 ): EmailMessageBuilder {
 	return {
 		to: adminEmail,
-		from: { name: FORM_SENDER_NAME, email: FORM_ADDRESS },
+		from: { name: COPY_SENDER_NAME, email: FORM_ADDRESS },
 		replyTo: SUPPORT_ADDRESS,
 		subject: `[Copy] ${subject}`,
 		...buildEmailBody({

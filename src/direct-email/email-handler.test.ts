@@ -78,7 +78,7 @@ describe('delivery', () => {
 				{
 					to: ADMIN_EMAIL,
 					from: {
-						name: 'The Rift contact form',
+						name: 'The Rift support copy',
 						email: 'form@riftsmp.ca'
 					},
 					replyTo: 'support@riftsmp.ca',
