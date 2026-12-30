@@ -6,7 +6,9 @@ Rift (riftsmp.ca). For each email sent to support@riftsmp.ca it:
 1. Forwards the original to the shared support inbox.
 2. Posts a notice, without any personal information, to a private Discord
    channel.
-3. Sends one admin a read-only, plain text copy.
+3. Sends one admin a read-only, plain text copy. Emails that are HTML-only or
+   over the size limit (`src/config.ts`) aren't copied; the admin gets a note to
+   open them in the support inbox instead.
 
 The website's contact form (`POST /api/contact`) isn't built yet.
 

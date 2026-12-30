@@ -255,9 +255,9 @@ describe('copy text', () => {
 
 	it.each([
 		[
-			'turns an HTML-only email into plain text',
+			'says when there is only an HTML version',
 			'Content-Type: text/html\r\n\r\n<style>p{}</style><p>Hi &amp; bye</p><p>Sam</p>',
-			'Hi & bye\n\nSam'
+			"This email only has an HTML version, which can't be shown here. Open it in the support inbox."
 		],
 		['leaves out attachments', MULTIPART_EMAIL, 'See the picture.'],
 		[
@@ -275,20 +275,16 @@ describe('copy text', () => {
 		);
 	});
 
-	it.each(['text/plain', 'text/html'])(
-		'cuts off long %s emails and says so',
-		async (contentType) => {
-			const line = 'word '.repeat(15);
-			const content = `Content-Type: ${contentType}\r\n\r\n${`${line}\r\n`.repeat(400)}`;
-			const { env, send } = createFakeEnv();
+	it('cuts off long emails and says so', async () => {
+		const content = `Content-Type: text/plain\r\n\r\n${`${'word '.repeat(15)}\r\n`.repeat(400)}`;
+		const { env, send } = createFakeEnv();
 
-			await runHandler(createFakeEmail({ content }), env);
+		await runHandler(createFakeEmail({ content }), env);
 
-			const { text } = getOnlyCopy(send);
-			expect(text).toContain('[Cut off at 20,000 characters.');
-			expect(text!.length).toBeLessThan(20_200);
-		}
-	);
+		const { text } = getOnlyCopy(send);
+		expect(text).toContain('[Cut off at 20,000 characters.');
+		expect(text!.length).toBeLessThan(20_200);
+	});
 
 	it("doesn't read an email over the size limit", async () => {
 		const email = createFakeEmail({ rawSize: MAX_PARSED_EMAIL_BYTES + 1 });

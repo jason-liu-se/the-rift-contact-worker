@@ -6,10 +6,12 @@ import {
 	MAX_COPY_CHARACTERS,
 	SUPPORT_ADDRESS
 } from './config.ts';
-import { htmlToText } from './html-to-text.ts';
 import { getErrorCode, logFailure } from './logging.ts';
 
 const NO_TEXT_NOTICE = 'This email has no text. Open it in the support inbox.';
+// HTML isn't converted to text: hostile HTML could use up the CPU limit.
+const HTML_ONLY_NOTICE =
+	"This email only has an HTML version, which can't be shown here. Open it in the support inbox.";
 const TOO_BIG_NOTICE =
 	'This email is too big to copy here. Read it in the support inbox.';
 const UNREADABLE_NOTICE =
@@ -56,11 +58,11 @@ async function getCopyText(original: OriginalEmail): Promise<string> {
 	}
 	try {
 		const { text, html } = await PostalMime.parse(original.content);
-		const plainText =
-			text?.replaceAll('\r\n', '\n').trim() ||
-			// One extra, so that cutOff can tell there was more.
-			htmlToText(html ?? '', MAX_COPY_CHARACTERS + 1);
-		return plainText ? cutOff(plainText) : NO_TEXT_NOTICE;
+		const plainText = text?.replaceAll('\r\n', '\n').trim();
+		if (plainText) {
+			return cutOff(plainText);
+		}
+		return html?.trim() ? HTML_ONLY_NOTICE : NO_TEXT_NOTICE;
 	} catch (error) {
 		logFailure('copy', getErrorCode(error));
 		return UNREADABLE_NOTICE;
