@@ -7,6 +7,7 @@ import {
 	MAX_PARSED_EMAIL_BYTES,
 	SUPPORT_ADDRESS
 } from '../config.ts';
+import { buildEmailBody } from '../shared/email-body.ts';
 import { getErrorCode, logFailure } from '../shared/logging.ts';
 
 const NO_TEXT_NOTICE = 'This email has no text. Open it in the support inbox.';
@@ -48,14 +49,17 @@ export function buildFormCopy(
 function buildAdminCopy(
 	adminEmail: string,
 	subject: string,
-	text: string
+	message: string
 ): EmailMessageBuilder {
 	return {
 		to: adminEmail,
 		from: { name: FORM_SENDER_NAME, email: FORM_ADDRESS },
 		replyTo: SUPPORT_ADDRESS,
 		subject: `[Copy] ${subject}`,
-		text: `Answer this from the support inbox, not here.\n\n${text}`
+		...buildEmailBody({
+			callout: 'Answer this from the support inbox, not here.',
+			message
+		})
 	};
 }
 

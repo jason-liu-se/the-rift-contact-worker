@@ -25,7 +25,7 @@ async function post(): Promise<number> {
 	const startedAt = Date.now();
 	const posting = postToDiscord(
 		'https://discord.example.com',
-		'Hi',
+		{ title: 'Hi', color: 0, sentAt: new Date() },
 		BUDGET_MS
 	);
 	await vi.runAllTimersAsync();

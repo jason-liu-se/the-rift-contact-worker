@@ -56,6 +56,8 @@ everything it receives as hostile.
   body size, and every field (type and length) before use.
 - **Email headers.** Never put raw input in a header (CR/LF injection). The
   recipient comes from configuration, never from the request.
+- **Email bodies.** Build them with `src/shared/email-body.ts`, which escapes
+  everything for the HTML version. Never put raw input in HTML.
 - **Discord.** Always send `allowed_mentions: { parse: [] }`, and never the
   message, its subject, or who sent it.
 - **Origins.** The form accepts only the website's origins and sends no CORS

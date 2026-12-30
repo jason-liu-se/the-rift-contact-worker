@@ -6,6 +6,15 @@ import {
 import { getErrorCode, logFailure } from '../shared/logging.ts';
 import { runWithAbortTimeout, sleep } from '../shared/timeout.ts';
 
+/** Shown as a card. Never put personal details in one. */
+export interface DiscordNotice {
+	title: string;
+	/** The card's edge, as `0xRRGGBB`. */
+	color: number;
+	fields?: [name: string, value: string][];
+	sentAt: Date;
+}
+
 type AttemptResult =
 	| { status: 'posted' }
 	| { status: 'rejected'; code: number }
@@ -17,7 +26,7 @@ type AttemptResult =
  */
 export async function postToDiscord(
 	webhookUrl: string | undefined,
-	content: string,
+	notice: DiscordNotice,
 	budgetMs: number,
 	ref?: string
 ): Promise<void> {
@@ -32,7 +41,7 @@ export async function postToDiscord(
 			DISCORD_ATTEMPT_TIMEOUT_MS,
 			deadline - Date.now()
 		);
-		const result = await attemptPost(webhookUrl, content, timeoutMs);
+		const result = await attemptPost(webhookUrl, notice, timeoutMs);
 		if (result.status === 'posted') {
 			return;
 		}
@@ -51,7 +60,7 @@ export async function postToDiscord(
 
 async function attemptPost(
 	webhookUrl: string,
-	content: string,
+	notice: DiscordNotice,
 	timeoutMs: number
 ): Promise<AttemptResult> {
 	try {
@@ -61,7 +70,7 @@ async function attemptPost(
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					username: 'Rift Contact',
-					content,
+					embeds: [toEmbed(notice)],
 					allowed_mentions: { parse: [] }
 				}),
 				signal
@@ -85,6 +94,17 @@ async function attemptPost(
 			retryDelayMs: DISCORD_RETRY_DELAY_MS
 		};
 	}
+}
+
+/** An embed: unlike plain messages, Discord keeps each one visibly separate. */
+function toEmbed({ title, color, fields = [], sentAt }: DiscordNotice) {
+	return {
+		title,
+		color,
+		fields: fields.map(([name, value]) => ({ name, value, inline: true })),
+		footer: { text: 'Sent' },
+		timestamp: sentAt.toISOString()
+	};
 }
 
 function getRetryDelayMs(response: Response): number {

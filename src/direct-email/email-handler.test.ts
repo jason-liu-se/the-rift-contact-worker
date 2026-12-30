@@ -62,7 +62,15 @@ describe('delivery', () => {
 		expect(url).toBe(WEBHOOK_URL);
 		expect(JSON.parse(request?.body as string)).toEqual({
 			username: 'Rift Contact',
-			content: 'New email to support@riftsmp.ca\nSent: <t:1798592523:f>',
+			embeds: [
+				{
+					title: 'New email to support@riftsmp.ca',
+					color: 0x2f80ed,
+					fields: [],
+					footer: { text: 'Sent' },
+					timestamp: '2026-12-30T01:02:03.000Z'
+				}
+			],
 			allowed_mentions: { parse: [] }
 		});
 		expect(send.mock.calls).toEqual([
@@ -75,7 +83,8 @@ describe('delivery', () => {
 					},
 					replyTo: 'support@riftsmp.ca',
 					subject: '[Copy] New email to support@riftsmp.ca',
-					text: 'Answer this from the support inbox, not here.\n\nHi, how do I join?'
+					text: 'Answer this from the support inbox, not here.\n\nHi, how do I join?',
+					html: expect.stringContaining('Hi, how do I join?')
 				}
 			]
 		]);
