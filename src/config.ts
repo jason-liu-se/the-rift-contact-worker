@@ -5,9 +5,9 @@ export const FORM_SENDER_NAME = 'The Rift contact form';
 /**
  * Emails larger than this aren't parsed. Workers Free allows 10 ms of CPU, and
  * running out can't be caught: the sender would retry an email we've already
- * forwarded. Parsing this much takes about 5 ms.
+ * forwarded. Ordinary emails this size take about 3 ms, but more on a cold start.
  */
-export const MAX_PARSED_EMAIL_BYTES = 250_000;
+export const MAX_PARSED_EMAIL_BYTES = 100_000;
 export const MAX_COPY_CHARACTERS = 20_000;
 
 export const RAW_READ_TIMEOUT_MS = 3_000;

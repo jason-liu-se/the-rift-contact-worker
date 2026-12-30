@@ -65,7 +65,9 @@ export function htmlToText(html: string, maxCharacters: number): string {
 	}
 
 	return decodeEntities(text)
-		.replace(/ *\n */g, '\n')
+		.split('\n')
+		.map((line) => line.trim())
+		.join('\n')
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
 }
