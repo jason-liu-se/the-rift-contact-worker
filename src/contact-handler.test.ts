@@ -142,7 +142,7 @@ Hi, how do I join?`
 		expect(getDiscordPosts()).toEqual([
 			{
 				username: 'Rift Contact',
-				content: `New question: Joining\nReply by: Email\nSent: <t:1798592523:f>\nRef: ${ref}`,
+				content: `Ref: ${ref}\nTopic: Joining\nReply by: Email\nSent: <t:1798592523:f>`,
 				allowed_mentions: { parse: [] }
 			}
 		]);

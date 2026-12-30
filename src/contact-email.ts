@@ -44,10 +44,10 @@ export function buildQuestionNotice({
 	sentAt
 }: Submission): string {
 	return [
-		`New question: ${question.topic}`,
+		`Ref: ${ref}`,
+		`Topic: ${question.topic}`,
 		`Reply by: ${question.replyBy === 'email' ? 'Email' : 'Discord'}`,
-		`Sent: <t:${Math.floor(sentAt.getTime() / 1000)}:f>`,
-		`Ref: ${ref}`
+		`Sent: <t:${Math.floor(sentAt.getTime() / 1000)}:f>`
 	].join('\n');
 }
 
