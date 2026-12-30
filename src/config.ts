@@ -1,6 +1,7 @@
 export const SUPPORT_ADDRESS = 'support@riftsmp.ca';
 export const FORM_ADDRESS = 'form@riftsmp.ca';
 export const FORM_SENDER_NAME = 'The Rift contact form';
+export const COPY_SENDER_NAME = 'The Rift support copy';
 
 /**
  * Emails larger than this aren't parsed. Workers Free allows 10 ms of CPU, and
