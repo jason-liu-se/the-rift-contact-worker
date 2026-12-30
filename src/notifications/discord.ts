@@ -2,9 +2,9 @@ import {
 	DISCORD_ATTEMPT_TIMEOUT_MS,
 	DISCORD_MAX_ATTEMPTS,
 	DISCORD_RETRY_DELAY_MS
-} from './config.ts';
-import { getErrorCode, logFailure } from './logging.ts';
-import { runWithAbortTimeout, sleep } from './timeout.ts';
+} from '../config.ts';
+import { getErrorCode, logFailure } from '../shared/logging.ts';
+import { runWithAbortTimeout, sleep } from '../shared/timeout.ts';
 
 type AttemptResult =
 	| { status: 'posted' }

@@ -1,4 +1,4 @@
-import { SUPPORT_ADDRESS } from './config.ts';
+import { SUPPORT_ADDRESS } from '../config.ts';
 import type { FieldErrors } from './contact-form.ts';
 
 const TRY_AGAIN_MESSAGE = `That didn't go through. Try again in a minute, or email us at ${SUPPORT_ADDRESS}.`;

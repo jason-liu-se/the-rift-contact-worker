@@ -1,6 +1,9 @@
 import { addressParser } from 'postal-mime';
 
-import { buildDirectEmailCopy, type OriginalEmail } from './admin-copy.ts';
+import {
+	buildDirectEmailCopy,
+	type OriginalEmail
+} from '../notifications/admin-copy.ts';
 import {
 	AFTER_FORWARD_BUDGET_MS,
 	DIRECT_EMAIL_DISCORD_BUDGET_MS,
@@ -8,10 +11,10 @@ import {
 	MAX_PARSED_EMAIL_BYTES,
 	RAW_READ_TIMEOUT_MS,
 	SUPPORT_ADDRESS
-} from './config.ts';
-import { postToDiscord } from './discord.ts';
-import { getErrorCode, logFailure } from './logging.ts';
-import { withTimeout } from './timeout.ts';
+} from '../config.ts';
+import { postToDiscord } from '../notifications/discord.ts';
+import { getErrorCode, logFailure } from '../shared/logging.ts';
+import { withTimeout } from '../shared/timeout.ts';
 
 /** Any secret can be missing at runtime, whatever the generated types say. */
 export type EmailEnv = Pick<Env, 'EMAIL'> &

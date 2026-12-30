@@ -6,8 +6,8 @@ import {
 	MAX_COPY_CHARACTERS,
 	MAX_PARSED_EMAIL_BYTES,
 	SUPPORT_ADDRESS
-} from './config.ts';
-import { getErrorCode, logFailure } from './logging.ts';
+} from '../config.ts';
+import { getErrorCode, logFailure } from '../shared/logging.ts';
 
 const NO_TEXT_NOTICE = 'This email has no text. Open it in the support inbox.';
 // HTML isn't converted to text: hostile HTML could use up the CPU limit.

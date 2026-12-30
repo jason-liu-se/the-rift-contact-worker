@@ -7,8 +7,8 @@ import {
 	SUPPORT_INBOX,
 	VISITOR,
 	WEBHOOK_URL
-} from '../test/fake-email.ts';
-import { MAX_PARSED_EMAIL_BYTES } from './config.ts';
+} from '../../test/fake-email.ts';
+import { MAX_PARSED_EMAIL_BYTES } from '../config.ts';
 import { handleEmail } from './email-handler.ts';
 
 const discordFetch = vi.fn<typeof fetch>();

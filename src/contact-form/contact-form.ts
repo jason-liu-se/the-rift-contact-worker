@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_CHARACTERS } from './config.ts';
+import { MAX_MESSAGE_CHARACTERS } from '../config.ts';
 
 const TOPICS = [
 	'Joining',

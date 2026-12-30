@@ -1,9 +1,9 @@
-import { buildFormCopy } from './admin-copy.ts';
+import { buildFormCopy } from '../notifications/admin-copy.ts';
 import {
 	CONTACT_PATH,
 	FORM_DISCORD_BUDGET_MS,
 	MAX_REQUEST_BYTES
-} from './config.ts';
+} from '../config.ts';
 import {
 	buildQuestionEmail,
 	buildQuestionNotice,
@@ -15,9 +15,9 @@ import {
 	createSuccessResponse,
 	createValidationResponse
 } from './contact-responses.ts';
-import { postToDiscord } from './discord.ts';
-import type { EmailEnv } from './email-handler.ts';
-import { getErrorCode, logFailure } from './logging.ts';
+import { postToDiscord } from '../notifications/discord.ts';
+import type { EmailEnv } from '../direct-email/email-handler.ts';
+import { getErrorCode, logFailure } from '../shared/logging.ts';
 import { readJsonObject } from './request-body.ts';
 import { isTokenValid } from './turnstile.ts';
 
