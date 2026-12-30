@@ -295,7 +295,7 @@ describe('copy text', () => {
 		expect(email.forward).toHaveBeenCalledOnce();
 		expect(email.raw.locked).toBe(false);
 		expect(getOnlyCopy(send).text).toContain(
-			'This email is too big to copy here. Read it in the support inbox.'
+			'This email is over 100 KB, which is too big to copy here. Read it in the support inbox.'
 		);
 	});
 });
